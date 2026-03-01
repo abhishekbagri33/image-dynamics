@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Dynamics – Your Ultimate File Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --border: rgba(255,255,255,0.07);
+    --accent: #ff6b35;
+    --accent2: #7b5ea7;
+    --accent3: #00d4aa;
+    --text: #f0f0f5;
+    --muted: #888899;
+    --card-hover: rgba(255,107,53,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* ─── NOISE OVERLAY ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* ─── NAV ─── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.5rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+
+  .logo span { color: var(--accent3); -webkit-text-fill-color: var(--accent3); }
+
+  nav .links { display: flex; gap: 30px; }
+  nav .links a {
+    color: var(--muted); text-decoration: none; font-size: 0.9rem;
+    transition: color 0.2s;
+  }
+  nav .links a:hover { color: var(--text); }
+
+  .nav-cta {
+    background: var(--accent);
+    color: #fff; border: none; border-radius: 8px;
+    padding: 9px 20px; font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem; font-weight: 500; cursor: pointer;
+    transition: opacity 0.2s, transform 0.15s;
+  }
+  .nav-cta:hover { opacity: 0.88; transform: translateY(-1px); }
+
+  /* ─── HERO ─── */
+  .hero {
+    text-align: center;
+    padding: 100px 20px 70px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 800px; height: 600px;
+    background: radial-gradient(ellipse, rgba(255,107,53,0.12) 0%, rgba(123,94,167,0.08) 40%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 50px; padding: 6px 16px;
+    font-size: 0.78rem; color: var(--accent);
+    margin-bottom: 28px; letter-spacing: 0.5px;
+    font-weight: 500;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -2px;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero h1 .line2 {
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .hero p {
+    max-width: 560px; margin: 22px auto 0;
+    color: var(--muted); font-size: 1.05rem; line-height: 1.7;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-search {
+    display: flex; align-items: center; gap: 10px;
+    max-width: 500px; margin: 36px auto 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px; padding: 6px 6px 6px 18px;
+    animation: fadeUp 0.6s 0.3s ease both;
+    transition: border-color 0.2s;
+  }
+  .hero-search:focus-within { border-color: rgba(255,107,53,0.4); }
+  .hero-search input {
+    flex: 1; background: none; border: none; outline: none;
+    color: var(--text); font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+  }
+  .hero-search input::placeholder { color: var(--muted); }
+  .hero-search button {
+    background: var(--accent); color: #fff; border: none;
+    border-radius: 9px; padding: 10px 20px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+    font-weight: 500; cursor: pointer; transition: opacity 0.2s;
+  }
+  .hero-search button:hover { opacity: 0.88; }
+
+  .stats {
+    display: flex; justify-content: center; gap: 50px;
+    margin-top: 60px;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat { text-align: center; }
+  .stat strong {
+    display: block; font-family: 'Syne', sans-serif;
+    font-size: 1.8rem; font-weight: 800; color: var(--text);
+  }
+  .stat span { font-size: 0.8rem; color: var(--muted); }
+
+  /* ─── SECTION ─── */
+  section {
+    max-width: 1200px; margin: 0 auto; padding: 60px 24px;
+  }
+
+  .section-label {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.75rem; font-weight: 500; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .section-label::before {
+    content: ''; width: 20px; height: 2px; background: var(--accent);
+    border-radius: 2px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 800; letter-spacing: -1px;
+    margin-bottom: 14px;
+  }
+
+  .section-sub { color: var(--muted); font-size: 0.95rem; max-width: 500px; margin-bottom: 48px; line-height: 1.6; }
+
+  /* ─── CATEGORY TABS ─── */
+  .tabs {
+    display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 36px;
+  }
+  .tab {
+    padding: 8px 18px; border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted); font-size: 0.85rem;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .tab:hover { border-color: rgba(255,107,53,0.3); color: var(--text); }
+  .tab.active {
+    background: var(--accent); border-color: var(--accent);
+    color: #fff;
+  }
+
+  /* ─── TOOLS GRID ─── */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 14px;
+  }
+
+  .tool-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+    cursor: pointer;
+    transition: all 0.25s;
+    position: relative;
+    overflow: hidden;
+    display: none;
+  }
+  .tool-card.visible { display: block; }
+
+  .tool-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    opacity: 0; transition: opacity 0.25s;
+  }
+  .tool-card:hover { border-color: rgba(255,107,53,0.3); transform: translateY(-3px); }
+  .tool-card:hover::before { opacity: 1; }
+
+  .tool-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; margin-bottom: 14px;
+  }
+
+  .tool-name {
+    font-family: 'Syne', sans-serif; font-size: 0.92rem;
+    font-weight: 700; margin-bottom: 6px; color: var(--text);
+  }
+  .tool-desc { font-size: 0.78rem; color: var(--muted); line-height: 1.5; }
+
+  .tool-badge {
+    position: absolute; top: 12px; right: 12px;
+    font-size: 0.62rem; font-weight: 600; letter-spacing: 0.5px;
+    padding: 3px 8px; border-radius: 50px;
+    text-transform: uppercase;
+  }
+  .badge-new { background: rgba(0,212,170,0.15); color: var(--accent3); border: 1px solid rgba(0,212,170,0.25); }
+  .badge-pro { background: rgba(123,94,167,0.15); color: var(--accent2); border: 1px solid rgba(123,94,167,0.25); }
+  .badge-hot { background: rgba(255,107,53,0.15); color: var(--accent); border: 1px solid rgba(255,107,53,0.25); }
+
+  /* ─── TOOL COLORS ─── */
+  .c-red { background: rgba(255,80,80,0.12); color: #ff5050; }
+  .c-orange { background: rgba(255,150,50,0.12); color: #ff9632; }
+  .c-yellow { background: rgba(255,210,50,0.12); color: #ffd232; }
+  .c-green { background: rgba(50,200,100,0.12); color: #32c864; }
+  .c-teal { background: rgba(0,212,170,0.12); color: var(--accent3); }
+  .c-blue { background: rgba(80,150,255,0.12); color: #5096ff; }
+  .c-purple { background: rgba(160,100,255,0.12); color: #a064ff; }
+  .c-pink { background: rgba(255,80,160,0.12); color: #ff50a0; }
+
+  /* ─── UPLOAD AREA ─── */
+  .upload-section {
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    border-radius: 20px;
+    padding: 60px 30px;
+    text-align: center;
+    transition: all 0.25s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-section:hover, .upload-section.dragover {
+    border-color: rgba(255,107,53,0.5);
+    background: rgba(255,107,53,0.03);
+  }
+
+  .upload-icon {
+    width: 70px; height: 70px;
+    background: rgba(255,107,53,0.1);
+    border-radius: 20px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem; margin: 0 auto 20px;
+  }
+
+  .upload-section h3 {
+    font-family: 'Syne', sans-serif; font-size: 1.3rem;
+    font-weight: 700; margin-bottom: 8px;
+  }
+  .upload-section p { color: var(--muted); font-size: 0.88rem; margin-bottom: 22px; }
+  .upload-section input[type="file"] { display: none; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 24px; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+    font-weight: 500; cursor: pointer; border: none;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { opacity: 0.88; transform: translateY(-1px); }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { border-color: rgba(255,107,53,0.3); }
+
+  /* ─── FEATURES ─── */
+  .features-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .feature-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 28px;
+    transition: all 0.25s;
+  }
+  .feature-card:hover { border-color: rgba(255,107,53,0.2); transform: translateY(-2px); }
+  .feature-icon { font-size: 1.8rem; margin-bottom: 16px; }
+  .feature-card h3 { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 8px; }
+  .feature-card p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+
+  /* ─── PRICING ─── */
+  .pricing-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+  }
+  .pricing-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 34px 28px;
+    position: relative; transition: all 0.25s;
+  }
+  .pricing-card.popular {
+    border-color: var(--accent);
+    background: linear-gradient(135deg, rgba(255,107,53,0.06), var(--surface));
+  }
+  .pricing-card:hover { transform: translateY(-4px); }
+  .popular-badge {
+    position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+    background: var(--accent); color: #fff; font-size: 0.72rem;
+    font-weight: 600; padding: 4px 14px; border-radius: 50px;
+    letter-spacing: 0.5px; text-transform: uppercase;
+  }
+  .plan-name { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+  .plan-price { font-family: 'Syne', sans-serif; font-size: 2.8rem; font-weight: 800; letter-spacing: -2px; margin-bottom: 6px; }
+  .plan-price span { font-size: 1rem; font-weight: 400; color: var(--muted); }
+  .plan-desc { color: var(--muted); font-size: 0.83rem; margin-bottom: 24px; }
+  .plan-features { list-style: none; margin-bottom: 28px; }
+  .plan-features li { font-size: 0.85rem; color: var(--muted); padding: 7px 0;
+    border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 8px; }
+  .plan-features li::before { content: '✓'; color: var(--accent3); font-weight: 700; flex-shrink: 0; }
+  .plan-btn { width: 100%; text-align: center; justify-content: center; }
+
+  /* ─── FOOTER ─── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 50px 40px 30px;
+    max-width: 1200px; margin: 0 auto;
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; margin-bottom: 40px; }
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .footer-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.7; max-width: 260px; }
+  .footer-col h4 { font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 700;
+    margin-bottom: 14px; color: var(--text); }
+  .footer-col a { display: block; color: var(--muted); text-decoration: none;
+    font-size: 0.82rem; margin-bottom: 8px; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--text); }
+  .footer-bottom { display: flex; justify-content: space-between; align-items: center;
+    padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.8rem; }
+
+  /* ─── MODAL / TOOL DEMO ─── */
+  .modal-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8); backdrop-filter: blur(10px);
+    z-index: 200; align-items: center; justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 40px;
+    max-width: 540px; width: 90%;
+    position: relative;
+    animation: scaleIn 0.25s ease;
+  }
+  .modal-close {
+    position: absolute; top: 16px; right: 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--muted); width: 32px; height: 32px;
+    border-radius: 8px; cursor: pointer; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    transition: color 0.2s;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal h3 { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; }
+  .modal p { color: var(--muted); font-size: 0.88rem; line-height: 1.6; margin-bottom: 24px; }
+
+  .drop-zone {
+    border: 2px dashed var(--border); border-radius: 14px;
+    padding: 40px; text-align: center; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 16px;
+  }
+  .drop-zone:hover { border-color: rgba(255,107,53,0.4); background: rgba(255,107,53,0.02); }
+  .drop-zone input { display: none; }
+  .drop-zone .dz-icon { font-size: 2.5rem; margin-bottom: 10px; }
+  .drop-zone .dz-text { color: var(--muted); font-size: 0.85rem; }
+  .drop-zone .dz-text strong { color: var(--text); }
+
+  .progress-bar {
+    height: 6px; background: var(--surface2); border-radius: 6px;
+    overflow: hidden; margin-bottom: 12px; display: none;
+  }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 6px; width: 0%; transition: width 0.4s ease;
+  }
+
+  /* ─── NOTIFICATION TOAST ─── */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 20px;
+    display: flex; align-items: center; gap: 12px;
+    z-index: 1000; transform: translateY(100px); opacity: 0;
+    transition: all 0.35s; max-width: 340px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+  .toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .toast-text { font-size: 0.85rem; }
+  .toast-text strong { display: block; color: var(--text); margin-bottom: 2px; }
+  .toast-text span { color: var(--muted); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--surface2); border-radius: 6px; }
+
+  /* ─── ANIMATIONS ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* ─── DIVIDER ─── */
+  .divider {
+    border: none; border-top: 1px solid var(--border);
+    max-width: 1200px; margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    nav .links { display: none; }
+    .hero { padding: 70px 20px 50px; }
+    .stats { gap: 30px; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .tools-grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Image<span>·</span>Dynamics</div>
+  <div class="links">
+    <a href="#tools">Tools</a>
+    <a href="#features">Features</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#">Blog</a>
+    <a href="#">API</a>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <a href="#" style="color:var(--muted);font-size:0.88rem;text-decoration:none;">Log in</a>
+    <button class="nav-cta">Get Started Free</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">✨ 40+ Powerful Tools — All Free</div>
+  <h1>
+    Transform Any File<br>
+    <span class="line2">In Seconds.</span>
+  </h1>
+  <p>PDF, Image, Word, Excel, PowerPoint — convert, compress, merge, sign, and edit any file with zero hassle. No signup required.</p>
+  <div class="hero-search">
+    <input type="text" placeholder="Search tools — e.g. compress PDF, remove background..." id="searchInput" oninput="searchTools(this.value)">
+    <button>Search</button>
+  </div>
+  <div class="stats">
+    <div class="stat"><strong>40+</strong><span>Tools Available</span></div>
+    <div class="stat"><strong>12M+</strong><span>Files Processed</span></div>
+    <div class="stat"><strong>4.9★</strong><span>User Rating</span></div>
+    <div class="stat"><strong>100%</strong><span>Secure & Private</span></div>
+  </div>
+</div>
+
+<!-- TOOLS -->
+<section id="tools">
+  <div class="section-label">Tools</div>
+  <h2>Everything You Need</h2>
+  <p class="section-sub">From basic conversions to advanced AI-powered features — all in one place.</p>
+
+  <div class="tabs">
+    <div class="tab active" onclick="filterTools('all', this)">All Tools</div>
+    <div class="tab" onclick="filterTools('pdf', this)">📄 PDF</div>
+    <div class="tab" onclick="filterTools('image', this)">🖼️ Image</div>
+    <div class="tab" onclick="filterTools('convert', this)">🔄 Convert</div>
+    <div class="tab" onclick="filterTools('ai', this)">🤖 AI Tools</div>
+    <div class="tab" onclick="filterTools('security', this)">🔒 Security</div>
+    <div class="tab" onclick="filterTools('new', this)">✨ New</div>
+  </div>
+
+  <div class="tools-grid" id="toolsGrid">
+
+    <!-- PDF TOOLS -->
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Merge PDF','Combine multiple PDFs into one document. Drag & drop to reorder pages.')">
+      <div class="tool-icon c-red">📎</div>
+      <div class="tool-name">Merge PDF</div>
+      <div class="tool-desc">Combine multiple PDFs into one single document</div>
+      <span class="tool-badge badge-hot">HOT</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Split PDF','Extract or split PDF pages into separate files easily.')">
+      <div class="tool-icon c-orange">✂️</div>
+      <div class="tool-name">Split PDF</div>
+      <div class="tool-desc">Separate one PDF into multiple files</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Compress PDF','Reduce PDF file size while maintaining quality.')">
+      <div class="tool-icon c-yellow">⚡</div>
+      <div class="tool-name">Compress PDF</div>
+      <div class="tool-desc">Reduce file size while maintaining quality</div>
+      <span class="tool-badge badge-hot">HOT</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('PDF to Word','Convert PDF documents to editable Word files.')">
+      <div class="tool-icon c-blue">📝</div>
+      <div class="tool-name">PDF to Word</div>
+      <div class="tool-desc">Convert PDF to editable DOCX file</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('PDF to Excel','Convert PDF tables and data to Excel spreadsheets.')">
+      <div class="tool-icon c-green">📊</div>
+      <div class="tool-name">PDF to Excel</div>
+      <div class="tool-desc">Extract tables from PDF to XLSX format</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('PDF to PowerPoint','Convert PDF slides to editable PowerPoint.')">
+      <div class="tool-icon c-purple">📊</div>
+      <div class="tool-name">PDF to PPT</div>
+      <div class="tool-desc">Turn PDF into editable presentation</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,image,convert" onclick="openTool('PDF to JPG','Convert each PDF page to a high-quality JPG image.')">
+      <div class="tool-icon c-pink">🖼️</div>
+      <div class="tool-name">PDF to JPG</div>
+      <div class="tool-desc">Convert PDF pages to image files</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('Word to PDF','Convert Word documents to PDF in seconds.')">
+      <div class="tool-icon c-blue">📄</div>
+      <div class="tool-name">Word to PDF</div>
+      <div class="tool-desc">Turn DOCX files into PDF documents</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('Excel to PDF','Convert Excel spreadsheets to PDF format.')">
+      <div class="tool-icon c-green">📈</div>
+      <div class="tool-name">Excel to PDF</div>
+      <div class="tool-desc">Export XLSX data as PDF file</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('PPT to PDF','Convert PowerPoint presentations to PDF.')">
+      <div class="tool-icon c-purple">🎞️</div>
+      <div class="tool-name">PPT to PDF</div>
+      <div class="tool-desc">Publish slides as a PDF document</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Rotate PDF','Rotate pages of a PDF in any direction.')">
+      <div class="tool-icon c-teal">🔄</div>
+      <div class="tool-name">Rotate PDF</div>
+      <div class="tool-desc">Rotate PDF pages 90° or 180°</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Reorder PDF Pages','Drag and drop to rearrange pages in your PDF.')">
+      <div class="tool-icon c-orange">🗂️</div>
+      <div class="tool-name">Reorder Pages</div>
+      <div class="tool-desc">Drag & drop to rearrange PDF pages</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,security" onclick="openTool('Protect PDF','Add password encryption to your PDF document.')">
+      <div class="tool-icon c-red">🔒</div>
+      <div class="tool-name">Protect PDF</div>
+      <div class="tool-desc">Add password protection to your PDF</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,security" onclick="openTool('Unlock PDF','Remove password and restrictions from PDF files.')">
+      <div class="tool-icon c-yellow">🔓</div>
+      <div class="tool-name">Unlock PDF</div>
+      <div class="tool-desc">Remove password from a PDF file</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Sign PDF','Add digital signature to your PDF document.')">
+      <div class="tool-icon c-teal">✍️</div>
+      <div class="tool-name">Sign PDF</div>
+      <div class="tool-desc">Draw, type, or upload your signature</div>
+      <span class="tool-badge badge-hot">HOT</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Watermark PDF','Add text or image watermarks to your PDF.')">
+      <div class="tool-icon c-purple">💧</div>
+      <div class="tool-name">Watermark PDF</div>
+      <div class="tool-desc">Stamp text or logo onto PDF pages</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Edit PDF','Add text, images, shapes & annotations to PDF.')">
+      <div class="tool-icon c-blue">✏️</div>
+      <div class="tool-name">Edit PDF</div>
+      <div class="tool-desc">Add text, images & annotations to PDF</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf,convert" onclick="openTool('HTML to PDF','Convert any HTML or webpage to a PDF document.')">
+      <div class="tool-icon c-orange">🌐</div>
+      <div class="tool-name">HTML to PDF</div>
+      <div class="tool-desc">Convert webpage or HTML file to PDF</div>
+    </div>
+
+    <!-- IMAGE TOOLS -->
+    <div class="tool-card visible" data-cat="image" onclick="openTool('Compress Image','Reduce image file size without visible quality loss.')">
+      <div class="tool-icon c-green">🗜️</div>
+      <div class="tool-name">Compress Image</div>
+      <div class="tool-desc">Shrink JPG, PNG, WebP without quality loss</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image,convert" onclick="openTool('Convert Image','Convert between JPG, PNG, WebP, GIF, SVG, AVIF.')">
+      <div class="tool-icon c-pink">🔀</div>
+      <div class="tool-name">Convert Image</div>
+      <div class="tool-desc">JPG ↔ PNG ↔ WebP ↔ AVIF and more</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image" onclick="openTool('Resize Image','Resize images to exact pixel dimensions or percentage.')">
+      <div class="tool-icon c-blue">📐</div>
+      <div class="tool-name">Resize Image</div>
+      <div class="tool-desc">Change image dimensions to exact pixels</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image" onclick="openTool('Crop Image','Crop images to custom size or aspect ratio.')">
+      <div class="tool-icon c-orange">✂️</div>
+      <div class="tool-name">Crop Image</div>
+      <div class="tool-desc">Crop to any size or aspect ratio</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image" onclick="openTool('Rotate Image','Rotate or flip images in any direction.')">
+      <div class="tool-icon c-teal">↩️</div>
+      <div class="tool-name">Rotate Image</div>
+      <div class="tool-desc">Rotate 90°, 180°, flip horizontally or vertically</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image,convert" onclick="openTool('JPG to PDF','Convert one or multiple JPG images to a PDF.')">
+      <div class="tool-icon c-red">🗂️</div>
+      <div class="tool-name">JPG to PDF</div>
+      <div class="tool-desc">Convert JPG images into a PDF file</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image,convert" onclick="openTool('PNG to PDF','Convert PNG images to PDF documents.')">
+      <div class="tool-icon c-purple">📸</div>
+      <div class="tool-name">PNG to PDF</div>
+      <div class="tool-desc">Turn PNG files into a single PDF</div>
+    </div>
+
+    <!-- AI TOOLS (NEW) -->
+    <div class="tool-card visible" data-cat="image,ai,new" onclick="openTool('Remove Background AI','Automatically remove the background from any image using AI.')">
+      <div class="tool-icon c-teal">🪄</div>
+      <div class="tool-name">Remove Background</div>
+      <div class="tool-desc">AI-powered instant background removal</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="image,ai,new" onclick="openTool('Upscale Image AI','Upscale low-resolution images up to 4× using AI.')">
+      <div class="tool-icon c-purple">🔭</div>
+      <div class="tool-name">Upscale Image</div>
+      <div class="tool-desc">Enhance image to 2× or 4× resolution with AI</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="ai,pdf,new" onclick="openTool('AI PDF Summarizer','Upload a PDF and get an instant AI-generated summary.')">
+      <div class="tool-icon c-blue">🤖</div>
+      <div class="tool-name">AI PDF Summarizer</div>
+      <div class="tool-desc">Get instant summaries of any PDF using AI</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="ai,pdf,new" onclick="openTool('Chat with PDF','Ask questions and chat directly with your PDF content.')">
+      <div class="tool-icon c-orange">💬</div>
+      <div class="tool-name">Chat with PDF</div>
+      <div class="tool-desc">Ask any question about your PDF document</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="ai,image,new" onclick="openTool('AI Image Enhancer','Automatically enhance photo quality, color & sharpness.')">
+      <div class="tool-icon c-yellow">✨</div>
+      <div class="tool-name">AI Enhancer</div>
+      <div class="tool-desc">Auto-enhance photos with AI correction</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="ai,new" onclick="openTool('OCR – Extract Text','Extract text from images or scanned PDFs using OCR.')">
+      <div class="tool-icon c-green">🔍</div>
+      <div class="tool-name">OCR – Extract Text</div>
+      <div class="tool-desc">Extract text from images & scanned PDFs</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="ai,image,new" onclick="openTool('Generate Image (AI)','Describe an image and let AI create it for you.')">
+      <div class="tool-icon c-pink">🎨</div>
+      <div class="tool-name">AI Image Generator</div>
+      <div class="tool-desc">Text-to-image generation powered by AI</div>
+      <span class="tool-badge badge-pro">PRO</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="convert,new" onclick="openTool('Video to GIF','Convert short video clips to animated GIF files.')">
+      <div class="tool-icon c-teal">🎬</div>
+      <div class="tool-name">Video to GIF</div>
+      <div class="tool-desc">Convert MP4, MOV clips to animated GIF</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="security,pdf,new" onclick="openTool('Redact PDF','Permanently redact and hide sensitive information in PDFs.')">
+      <div class="tool-icon c-red">🚫</div>
+      <div class="tool-name">Redact PDF</div>
+      <div class="tool-desc">Permanently black out sensitive text in PDFs</div>
+      <span class="tool-badge badge-new">NEW</span>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('PDF Page Numbers','Add custom page numbers to any PDF.')">
+      <div class="tool-icon c-orange">🔢</div>
+      <div class="tool-name">Add Page Numbers</div>
+      <div class="tool-desc">Add custom page numbers to your PDF</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="pdf" onclick="openTool('Flatten PDF','Flatten PDF form fields and annotations.')">
+      <div class="tool-icon c-yellow">📋</div>
+      <div class="tool-name">Flatten PDF</div>
+      <div class="tool-desc">Merge form fields into the PDF permanently</div>
+    </div>
+
+    <div class="tool-card visible" data-cat="image" onclick="openTool('Add Watermark to Image','Overlay text or logo watermark on images.')">
+      <div class="tool-icon c-blue">🔖</div>
+      <div class="tool-name">Watermark Image</div>
+      <div class="tool-desc">Add text or logo watermark to photos</div>
+    </div>
+
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- DRAG & DROP DEMO -->
+<section>
+  <div class="section-label">Quick Action</div>
+  <h2>Drop a File, We'll Handle It</h2>
+  <p class="section-sub">Just drop any file and we'll detect the format and suggest the best tools automatically.</p>
+
+  <div class="upload-section" id="mainDropZone" onclick="document.getElementById('mainFile').click()"
+    ondragover="event.preventDefault();this.classList.add('dragover')"
+    ondragleave="this.classList.remove('dragover')"
+    ondrop="handleDrop(event)">
+    <input type="file" id="mainFile" onchange="handleFile(this)">
+    <div class="upload-icon">⬆️</div>
+    <h3>Drop your file here</h3>
+    <p>Supports PDF, JPG, PNG, DOCX, XLSX, PPTX and more</p>
+    <button class="btn btn-primary" onclick="event.stopPropagation();document.getElementById('mainFile').click()">
+      Select File
+    </button>
+    <p style="margin-top:14px;font-size:0.75rem;color:var(--muted);">🔒 Files are encrypted and auto-deleted after 2 hours</p>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-label">Why Choose Us</div>
+  <h2>Built Different</h2>
+  <p class="section-sub">Beyond the basics — features that actually matter to real users.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">⚡</div>
+      <h3>Lightning Fast Processing</h3>
+      <p>Cloud-powered processing means even large files are done in seconds. No waiting, no frustration.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔒</div>
+      <h3>Bank-Level Security</h3>
+      <p>All transfers are SSL encrypted. Files are automatically deleted within 2 hours. Your data, your control.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🤖</div>
+      <h3>AI-Powered Tools</h3>
+      <p>Remove backgrounds, upscale images, summarize PDFs, and chat with documents — all with AI.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌐</div>
+      <h3>Works Everywhere</h3>
+      <p>Browser-based tools work on any device — desktop, tablet, or mobile. No app downloads needed.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📦</div>
+      <h3>Batch Processing</h3>
+      <p>Process multiple files at once. Upload 20 PDFs, compress them all simultaneously.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🔗</div>
+      <h3>API Access</h3>
+      <p>Integrate Image Dynamics into your own app with our developer-friendly REST API.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">☁️</div>
+      <h3>Cloud Storage</h3>
+      <p>Connect Google Drive, Dropbox, or OneDrive. Process files directly without downloading.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">📱</div>
+      <h3>Mobile App</h3>
+      <p>Full-featured iOS and Android apps for on-the-go file management and conversion.</p>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">🌍</div>
+      <h3>40+ Languages</h3>
+      <p>OCR and document tools support over 40 languages including Hindi, Arabic, Chinese, and more.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-label">Pricing</div>
+  <h2>Simple, Fair Pricing</h2>
+  <p class="section-sub">Start free, upgrade when you need more. No hidden fees.</p>
+
+  <div class="pricing-grid">
+    <div class="pricing-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price">₹0 <span>/ month</span></div>
+      <div class="plan-desc">Perfect for occasional use</div>
+      <ul class="plan-features">
+        <li>20 tasks per day</li>
+        <li>File size up to 25 MB</li>
+        <li>All basic tools</li>
+        <li>SSL encryption</li>
+        <li>Auto file deletion</li>
+      </ul>
+      <button class="btn btn-secondary plan-btn">Get Started</button>
+    </div>
+
+    <div class="pricing-card popular">
+      <div class="popular-badge">Most Popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price">₹299 <span>/ month</span></div>
+      <div class="plan-desc">For power users & professionals</div>
+      <ul class="plan-features">
+        <li>Unlimited tasks</li>
+        <li>File size up to 200 MB</li>
+        <li>All tools including AI</li>
+        <li>Batch processing</li>
+        <li>Priority processing</li>
+        <li>Cloud storage sync</li>
+        <li>No watermarks</li>
+      </ul>
+      <button class="btn btn-primary plan-btn">Start Pro Free Trial</button>
+    </div>
+
+    <div class="pricing-card">
+      <div class="plan-name">Business</div>
+      <div class="plan-price">₹999 <span>/ month</span></div>
+      <div class="plan-desc">For teams & organizations</div>
+      <ul class="plan-features">
+        <li>Everything in Pro</li>
+        <li>File size up to 1 GB</li>
+        <li>API access (10k req/mo)</li>
+        <li>Team management</li>
+        <li>Usage analytics</li>
+        <li>Custom branding</li>
+        <li>Priority support</li>
+      </ul>
+      <button class="btn btn-secondary plan-btn">Contact Sales</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <div class="footer-logo">Image·Dynamics</div>
+      <p class="footer-desc">The most complete file tool suite — free, fast, and secure. Process PDFs, images, and documents from anywhere.</p>
+    </div>
+    <div class="footer-col">
+      <h4>PDF Tools</h4>
+      <a href="#">Merge PDF</a>
+      <a href="#">Split PDF</a>
+      <a href="#">Compress PDF</a>
+      <a href="#">Sign PDF</a>
+      <a href="#">Edit PDF</a>
+    </div>
+    <div class="footer-col">
+      <h4>Image Tools</h4>
+      <a href="#">Remove Background</a>
+      <a href="#">Compress Image</a>
+      <a href="#">Resize Image</a>
+      <a href="#">Convert Image</a>
+      <a href="#">AI Upscale</a>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <a href="#">About Us</a>
+      <a href="#">Blog</a>
+      <a href="#">API Docs</a>
+      <a href="#">Privacy Policy</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 Image Dynamics. All rights reserved.</span>
+    <span>Made with ❤️ for everyone</span>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3 id="modalTitle">Tool Name</h3>
+    <p id="modalDesc">Tool description here.</p>
+    <label class="drop-zone" id="toolDropZone" onclick="document.getElementById('toolFile').click()"
+      ondragover="event.preventDefault()"
+      ondrop="handleToolDrop(event)">
+      <input type="file" id="toolFile" onchange="startProcessing()">
+      <div class="dz-icon">📁</div>
+      <div class="dz-text"><strong>Click or drag file here</strong><br>to upload and process</div>
+    </label>
+    <div class="progress-bar" id="progressBar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-primary" onclick="startProcessing()">⚡ Process Now</button>
+      <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-icon" id="toastIcon">✅</div>
+  <div class="toast-text">
+    <strong id="toastTitle">Done!</strong>
+    <span id="toastMsg">Your file is ready to download.</span>
+  </div>
+</div>
+
+<script>
+  // ─── FILTER TOOLS ───
+  function filterTools(cat, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+
+    document.querySelectorAll('.tool-card').forEach(card => {
+      const cats = card.dataset.cat || '';
+      if (cat === 'all' || cats.split(',').includes(cat)) {
+        card.classList.add('visible');
+      } else {
+        card.classList.remove('visible');
+      }
+    });
+  }
+
+  // ─── SEARCH ───
+  function searchTools(query) {
+    const q = query.toLowerCase().trim();
+    document.querySelectorAll('.tool-card').forEach(card => {
+      const name = card.querySelector('.tool-name').textContent.toLowerCase();
+      const desc = card.querySelector('.tool-desc').textContent.toLowerCase();
+      if (!q || name.includes(q) || desc.includes(q)) {
+        card.classList.add('visible');
+      } else {
+        card.classList.remove('visible');
+      }
+    });
+    if (q) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    }
+  }
+
+  // ─── MODAL ───
+  function openTool(name, desc) {
+    document.getElementById('modalTitle').textContent = name;
+    document.getElementById('modalDesc').textContent = desc;
+    document.getElementById('progressBar').style.display = 'none';
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('modalOverlay').classList.remove('open');
+  }
+
+  // ─── PROCESSING SIMULATION ───
+  function startProcessing() {
+    const bar = document.getElementById('progressBar');
+    const fill = document.getElementById('progressFill');
+    bar.style.display = 'block';
+    let w = 0;
+    const iv = setInterval(() => {
+      w += Math.random() * 18;
+      if (w >= 100) { w = 100; clearInterval(iv); finishProcessing(); }
+      fill.style.width = w + '%';
+    }, 200);
+  }
+
+  function finishProcessing() {
+    closeModal();
+    showToast('✅', 'File Processed!', 'Your file is ready to download.');
+  }
+
+  // ─── TOAST ───
+  function showToast(icon, title, msg) {
+    document.getElementById('toastIcon').textContent = icon;
+    document.getElementById('toastTitle').textContent = title;
+    document.getElementById('toastMsg').textContent = msg;
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 4000);
+  }
+
+  // ─── FILE HANDLERS ───
+  function handleFile(input) {
+    if (input.files.length) {
+      const f = input.files[0];
+      showToast('📁', 'File Detected', f.name + ' — Processing...');
+      const ext = f.name.split('.').pop().toLowerCase();
+      if (['pdf'].includes(ext)) filterTools('pdf', document.querySelector('[onclick*="filterTools(\'pdf\'"]'));
+      else if (['jpg','jpeg','png','webp','gif'].includes(ext)) filterTools('image', document.querySelector('[onclick*="filterTools(\'image\'"]'));
+    }
+  }
+
+  function handleDrop(e) {
+    e.preventDefault();
+    document.getElementById('mainDropZone').classList.remove('dragover');
+    const f = e.dataTransfer.files[0];
+    if (f) {
+      showToast('📁', 'File Dropped!', f.name + ' is ready to process.');
+    }
+  }
+
+  function handleToolDrop(e) {
+    e.preventDefault();
+    startProcessing();
+  }
+
+  // ─── SCROLL ANIMATIONS ───
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.style.animation = 'fadeUp 0.5s ease both';
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.tool-card, .feature-card, .pricing-card').forEach(el => {
+    el.style.opacity = '0';
+    observer.observe(el);
+  });
+</script>
+</body>
+</html>
